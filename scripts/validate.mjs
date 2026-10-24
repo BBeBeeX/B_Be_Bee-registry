@@ -35,6 +35,7 @@ import {
   collectValidProvidedServiceKeys,
   parseGitHubRepo,
   npmPackumentUrl,
+  pluginFileStem,
   PLUGIN_CATEGORIES,
   PLUGIN_COMPOSITORS,
 } from './lib/schemas.ts'
@@ -1251,7 +1252,7 @@ export async function runNegativeTests() {
     }
   }
 
-  const pluginIssues = (doc, file = `${doc.id}.json`) =>
+  const pluginIssues = (doc, file = `${pluginFileStem(doc.id)}.json`) =>
     validatePluginPointer(doc, file).map((i) => `${i.field}: ${i.message}`)
 
   // 18. Plugin carrying the removed `version` field
@@ -1462,7 +1463,7 @@ export async function runNegativeTests() {
   // 35. Cross-entry `provides`: B may declare a service that A provides;
   //     a key nobody provides (and not a core key) still fails.
   {
-    const pluginIssuesWith = (doc, extras, file = `${doc.id}.json`) =>
+    const pluginIssuesWith = (doc, extras, file = `${pluginFileStem(doc.id)}.json`) =>
       validatePluginPointer(doc, file, extras).map((i) => `${i.field}: ${i.message}`)
 
     const docA = v2Plugin({ id: 'alice-suite', provides: ['suiteCore'] })
@@ -1810,7 +1811,9 @@ export async function runNegativeTests() {
 
   // 44. Official namespace: repo owner is the only definition of official
   {
-    const official = [{ file: 'plugins/bbebeex-visualizer.json', id: 'bbebeex-visualizer', owner: 'BBeBeeX' }]
+    const official = [
+      { file: 'plugins/bbebee-plugin-visualizer.json', id: '@bbebee/plugin-visualizer', owner: 'BBeBeeX' },
+    ]
 
     // A non-member submitting an official entry is rejected when CI
     // supplies the PR author association.
@@ -1869,23 +1872,50 @@ export async function runNegativeTests() {
     )
 
     // Plugin ids live in the plugin namespace, not the GitHub-username
-    // namespace: the binding is id == file name (AGENTS.md §3.2).
+    // namespace: the binding is id == file stem (AGENTS.md §3.2) — a
+    // scoped id files under its de-scoped slug, a slug id under itself.
     assertHasError(
-      'plugin id must equal the file name',
+      'plugin id must equal the file stem',
       pluginIssues(v2Plugin(), 'alice-other.json'),
-      ['must equal the file name'],
+      ['must equal the file stem'],
     )
     assertNoError(
-      'plugin id equal to the file name passes (meters shape)',
+      'plugin id equal to the file stem passes (meters shape, scoped id)',
       pluginIssues(
         v2Plugin({
-          id: 'bbebee-plugin-visualizer-meters',
+          id: '@bbebee/plugin-visualizer-meters',
           npm: '@bbebee/plugin-visualizer-meters',
           npmUrl: 'https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer-meters',
           repo: 'https://github.com/BBeBeeX/B_Be_Bee-visualizer-meters',
         }),
         'bbebee-plugin-visualizer-meters.json',
       ),
+    )
+    assertNoError(
+      'scoped plugin id with a scoped dependency passes (visualizer shape)',
+      pluginIssues(
+        v2Plugin({
+          id: '@bbebee/plugin-visualizer-meters',
+          npm: '@bbebee/plugin-visualizer-meters',
+          npmUrl: 'https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer-meters',
+          repo: 'https://github.com/BBeBeeX/B_Be_Bee-visualizer-meters',
+          dependencies: ['@bbebee/plugin-visualizer@^0.1.0'],
+        }),
+        'bbebee-plugin-visualizer-meters.json',
+      ),
+    )
+    assertHasError(
+      'scoped plugin id filed under the literal id fails',
+      pluginIssues(
+        v2Plugin({
+          id: '@bbebee/plugin-visualizer-meters',
+          npm: '@bbebee/plugin-visualizer-meters',
+          npmUrl: 'https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer-meters',
+          repo: 'https://github.com/BBeBeeX/B_Be_Bee-visualizer-meters',
+        }),
+        '@bbebee/plugin-visualizer-meters.json',
+      ),
+      ['must equal the file stem'],
     )
 
     const dupNpm = new Map([

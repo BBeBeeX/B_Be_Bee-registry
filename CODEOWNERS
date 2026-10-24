@@ -12,7 +12,9 @@
 
 # Official plugin entries (repo owner BBeBeeX)
 /plugins/bbebeex-*.json @BBeBeeX
+/plugins/bbebee-plugin-visualizer.json @BBeBeeX
 /plugins/bbebee-plugin-visualizer-meters.json @BBeBeeX
+/plugins/bbebee-plugin-catppuccin-theme.json @BBeBeeX
 
 # Validation, index and sync machinery
 /scripts/ @BBeBeeX

@@ -12,7 +12,7 @@
       "i18n": [
         "en"
       ],
-      "id": "bbebee-plugin-catppuccin-theme",
+      "id": "@bbebee/plugin-catppuccin-theme",
       "name": "Catppuccin Theme Suite",
       "npm": "@bbebee/plugin-catppuccin-theme",
       "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-catppuccin-theme",
@@ -34,35 +34,6 @@
       "compositors": [
         "now-playing.visualizer"
       ],
-      "dependencies": [
-        "bbebeex-visualizer@^0.1.0"
-      ],
-      "description": "Example third-party plugin: spectrogram, spectrum and VU meter views powered by the visualizer service.",
-      "engines": {
-        "bbebee": ">=0.1.0"
-      },
-      "i18n": [
-        "en"
-      ],
-      "id": "bbebee-plugin-visualizer-meters",
-      "name": "Visualizer Meters",
-      "npm": "@bbebee/plugin-visualizer-meters",
-      "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer-meters",
-      "platforms": [
-        "desktop"
-      ],
-      "provides": [],
-      "repo": "https://github.com/BBeBeeX/B_Be_Bee-visualizer-meters",
-      "services": [
-        "visualizer"
-      ]
-    },
-    {
-      "author": "BBeBee Team",
-      "category": "ui-enhancement",
-      "compositors": [
-        "now-playing.visualizer"
-      ],
       "dependencies": [],
       "description": "Real-time audio spectrum and waveform visualization service with desktop views.",
       "engines": {
@@ -72,7 +43,7 @@
         "en",
         "zh"
       ],
-      "id": "bbebeex-visualizer",
+      "id": "@bbebee/plugin-visualizer",
       "name": "Audio Visualizer",
       "npm": "@bbebee/plugin-visualizer",
       "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer",
@@ -90,6 +61,35 @@
         "player",
         "settings",
         "ui"
+      ]
+    },
+    {
+      "author": "BBeBee Team",
+      "category": "ui-enhancement",
+      "compositors": [
+        "now-playing.visualizer"
+      ],
+      "dependencies": [
+        "@bbebee/plugin-visualizer@^0.1.0"
+      ],
+      "description": "Example third-party plugin: spectrogram, spectrum and VU meter views powered by the visualizer service.",
+      "engines": {
+        "bbebee": ">=0.1.0"
+      },
+      "i18n": [
+        "en"
+      ],
+      "id": "@bbebee/plugin-visualizer-meters",
+      "name": "Visualizer Meters",
+      "npm": "@bbebee/plugin-visualizer-meters",
+      "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer-meters",
+      "platforms": [
+        "desktop"
+      ],
+      "provides": [],
+      "repo": "https://github.com/BBeBeeX/B_Be_Bee-visualizer-meters",
+      "services": [
+        "visualizer"
       ]
     }
   ],

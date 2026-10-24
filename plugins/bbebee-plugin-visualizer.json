@@ -13,7 +13,7 @@
     "en",
     "zh"
   ],
-  "id": "bbebeex-visualizer",
+  "id": "@bbebee/plugin-visualizer",
   "name": "Audio Visualizer",
   "npm": "@bbebee/plugin-visualizer",
   "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer",

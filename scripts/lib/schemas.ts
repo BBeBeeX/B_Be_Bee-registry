@@ -22,6 +22,28 @@ import { isValidRange } from './semver-range.ts'
 
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+/**
+ * A plugin id: either the legacy kebab slug (`alice-plug`) or a scoped
+ * npm package name (`@bbebee/plugin-visualizer`). The scoped form is the
+ * form local plugin packages now use: the registry entry id is the npm
+ * name, so the manifest id, the entry id and the npm name are one
+ * identity instead of three namespaces that can drift apart (the
+ * `bbebeex-visualizer` vs `@bbebee/plugin-visualizer` split it replaced).
+ * Source kinds keep the slug-only grammar in validateSourcePointer.
+ */
+export const PLUGIN_ID =
+  /^(?:@[a-z0-9-~][a-z0-9-._~]*\/[a-z0-9-~][a-z0-9-._~]*|[a-z0-9]+(-[a-z0-9]+)*)$/
+/**
+ * The entry file stem for a plugin id. A scoped id cannot be a file
+ * name (it carries a slash), so it is filed under its de-scoped slug:
+ * `@bbebee/plugin-visualizer` → `bbebee-plugin-visualizer.json`, the
+ * same transform the desktop sidecar's `pluginDirName` uses for the
+ * on-disk directory (strip `@`, `/` → `-` here, `/` → `__` there).
+ * A slug id files under itself, so existing slug entries do not move.
+ */
+export function pluginFileStem(id: string): string {
+  return id.replace(/^@/, '').replace(/\//g, '-')
+}
 const LANG_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
 /** Shape of a service key a plugin may claim to provide (letter first). */
 export const SERVICE_KEY_FORMAT = /^[A-Za-z][A-Za-z0-9-]*$/
@@ -243,8 +265,11 @@ export function validatePluginPointer(
   // and inside the plugin package. `capabilities` was renamed to `services`.
   if (typeof meta.id !== 'string' || !meta.id.trim()) {
     at('id', 'required')
-  } else if (!SLUG.test(meta.id)) {
-    at('id', 'must be lowercase letters/digits separated by single hyphens')
+  } else if (!PLUGIN_ID.test(meta.id)) {
+    at(
+      'id',
+      'must be a kebab slug (lowercase letters/digits separated by single hyphens) or a scoped npm name (e.g. "@bbebee/plugin-visualizer")',
+    )
   }
 
   if (typeof meta.name !== 'string' || !meta.name.trim()) at('name', 'required')
@@ -281,18 +306,22 @@ export function validatePluginPointer(
     at('repo', `must be in format https://github.com/<owner>/<repo>, got ${JSON.stringify(meta.repo)}`)
   }
 
-  // id ↔ filename: plugin entries are filed as `plugins/<id>.json`, so
-  // a dependency written as an id always resolves to the file of the
-  // same name (AGENTS.md §3.2 contract). Plugin ids live in the plugin
-  // namespace (e.g. "bbebee-plugin-…"), not in the GitHub-username
-  // namespace the source kinds use, so the {username}- prefix rule does
-  // not apply here — this equality is the binding instead.
+  // id ↔ filename: plugin entries are filed as `plugins/<stem>.json`
+  // where <stem> is the id itself for slug ids and the de-scoped slug
+  // for scoped ids (`@bbebee/plugin-visualizer` →
+  // `bbebee-plugin-visualizer.json`; AGENTS.md §3.2 contract). A
+  // dependency written as an id always resolves through that stem, so
+  // the binding is stem-equality, not literal filename-equality (a
+  // scoped id cannot be a file name). Plugin ids live in the plugin
+  // namespace, not in the GitHub-username namespace the source kinds
+  // use, so the {username}- prefix rule does not apply here — this
+  // stem binding is the replacement for it.
   if (typeof meta.id === 'string' && meta.id.trim()) {
     const stem = fileName.endsWith('.json') ? fileName.slice(0, -'.json'.length) : fileName
-    if (stem !== meta.id) {
+    if (stem !== pluginFileStem(meta.id)) {
       at(
         'id',
-        `must equal the file name — plugin entries are filed as plugins/<id>.json (file is "${fileName}", id is "${meta.id}")`,
+        `must equal the file stem — plugin entries are filed as plugins/<stem>.json (file is "${fileName}", id is "${meta.id}", expected stem is "${pluginFileStem(meta.id)}")`,
       )
     }
   }
@@ -578,7 +607,9 @@ export interface PluginDependency {
 export function parsePluginDependency(dep: unknown): PluginDependency | null {
   if (typeof dep !== 'string' || !dep.trim()) return null
   const text = dep.trim()
-  // Split on the LAST "@" so scoped ids (not used here, but harmless) keep working.
+  // Split on the LAST "@": for a scoped id the leading "@" is at index
+  // 0, so a bare "@bbebee/plugin-visualizer" keeps its whole id, while
+  // "@bbebee/plugin-visualizer@^0.1.0" splits at the range separator.
   const atIndex = text.lastIndexOf('@')
   let id: string
   let range: string | null = null
@@ -589,14 +620,14 @@ export function parsePluginDependency(dep: unknown): PluginDependency | null {
     range = text.slice(atIndex + 1).trim()
     if (!range || !isValidRange(range)) return null
   }
-  if (!SLUG.test(id)) return null
+  if (!PLUGIN_ID.test(id)) return null
   return { id, range }
 }
 
 /**
  * Cross-entry plugin dependency checks: every dependency id must resolve to
- * an existing `plugins/<id>.json` entry, and the dependency graph must be
- * acyclic (DFS; a cycle fails the whole registry).
+ * an existing entry (filed under its `pluginFileStem`), and the dependency
+ * graph must be acyclic (DFS; a cycle fails the whole registry).
  *
  * @param entries map of plugin id → parsed entry document
  */

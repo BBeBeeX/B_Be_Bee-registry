@@ -16,7 +16,7 @@
 3. **添加注册表条目**：
    - 音乐源：新建 `music-sources/{username}-{name}.json`
    - 歌词源：新建 `lyric-sources/{username}-{name}.json`
-   - 插件：新建 `plugins/<id>.json`（文件名即插件 `id`，见 §2）
+   - 插件：新建 `plugins/<stem>.json`（文件名即插件 `id` 的文件词干，见 §2）
    - 主题：新建 `themes/{author}-{name}/theme.json`（主题包文档，见 §4.3；`preview.png` 可选），并运行 `node scripts/build-index.mjs` 重新生成 `themes/index.json` 一并提交
 4. **本地运行校验门禁**：
    ```bash
@@ -36,7 +36,7 @@
 - **源的所有权一致性（防冒名与归属检验）**：
   - 音乐源/歌词源文件名中的 `{username}` **必须与 `repo` 字段中的 GitHub owner 一致**（大小写不敏感匹配）。
   - 例如，repo 为 `https://github.com/Alice/my-source`，文件名必须以 `alice-` 开头（如 `music-sources/alice-my-source.json`）。
-- **插件的文件名即 `id`**：插件条目文件名为 `plugins/<id>.json`，文件名（去 `.json`）必须与条目 `id` 完全一致，不一致 CI 直接拒绝。插件 id 处于插件命名空间（如 `bbebee-plugin-visualizer-meters`），**不要求**以 GitHub 用户名开头；插件与作者的归属绑定由 npm 内容校验承担（包内 manifest 的 `id` 必须等于条目 `id`，见 §5）。
+- **插件的文件名即 `id` 的文件词干**：插件条目文件名为 `plugins/<stem>.json`，文件名（去 `.json`）必须等于条目 `id` 的文件词干，不一致 CI 直接拒绝。词干规则：slug id 本身就是词干；scoped id 去 `@`、把 `/` 换成 `-`（如 `@bbebee/plugin-visualizer` → `bbebee-plugin-visualizer.json`）。插件 id 处于插件命名空间（本地插件包一律用 scoped npm 名，如 `@bbebee/plugin-visualizer-meters`），**不要求**以 GitHub 用户名开头；插件与作者的归属绑定由 npm 内容校验承担（包内 manifest 的 `id` 必须等于条目 `id`，见 §5）。
 - **官方条目**：条目是否为"官方"**只看 `repo` 的 owner 是否为 `BBeBeeX`**，与 id 前缀、作者署名无关；客户端的"官方"徽标同样只由此得出。`bbebeex-` 前缀为官方保留：非 BBeBeeX owner 的条目使用该前缀会被 CI 直接拒绝。官方条目（repo owner 为 BBeBeeX 的条目）只能由 BBeBeeX 组织成员（OWNER/MEMBER 关联）通过 PR 提交，CI 会校验 PR 作者与组织的关联；`CODEOWNERS` 亦要求官方条目由 @BBeBeeX 审核。
 
 ---
@@ -107,12 +107,12 @@
 
 ### 4.2 插件（`plugins/`）
 
-- 路径：`plugins/<id>.json`（文件名必须等于 `id`）
+- 路径：`plugins/<stem>.json`（文件名必须等于 `id` 的文件词干：slug id 即自身，scoped id 去 `@`、 `/` → `-`）
 - 纯指针元数据（schema v2：无 `version` 字段，版本真相在 npm）。
 
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
-| `id` | ✅ | `string` | 唯一标识符，小写连字符 slug；必须等于文件名（去 `.json`） |
+| `id` | ✅ | `string` | 唯一标识符：小写连字符 slug，或 scoped npm 名（如 `@bbebee/plugin-visualizer`）；必须等于文件名词干（去 `.json`，scoped 去 `@`、 `/` → `-`） |
 | `name` | ✅ | `string` | 插件显示名称 |
 | `repo` | ✅ | `string` | 作者 GitHub 仓库主页，必须为 `https://github.com/<owner>/<repo>` |
 | `npm` | ✅ | `string` | npm 包名（客户端从此下载，如 `"@alice/bbebee-plugin-foo"`） |

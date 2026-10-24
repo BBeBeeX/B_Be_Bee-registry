@@ -12,7 +12,7 @@ BBeBee 音乐播放器的**第三方内容注册表**：社区在这里发布与
    - **作者仓产物契约**：源仓库根目录下必须提供 `index.json` 作为该源的规则文档定义。
    - **自定义服务器路径与参数（`params`）**：支持声明 `params: ["sourceurl", ...]`，允许用户在播放器中自定义修改服务器地址与路径（如自建 NAS/Navidrome 实例），客户端自动将其加入沙盒网络访问白名单。
 2. **插件（Plugins）**：
-   - 存储路径：`plugins/<id>.json`（文件名即插件 `id`，两者必须一致）
+   - 存储路径：`plugins/<stem>.json`（文件名即插件 `id` 的文件词干：slug id 即自身，scoped id 去 `@`、 `/` → `-`，如 `@bbebee/plugin-visualizer` → `bbebee-plugin-visualizer.json`）
    - **纯元数据指针**：注册表不托管插件代码；条目的 `npm` 字段指向作者发布到 npm 的包，`repo` 指向作者的 GitHub 仓库。一个 npm 包只能支撑一个条目。
    - **版本真相在 npm**：条目不携带 `version` 字段；客户端从 npm packument 解析最新/符合依赖 range 的版本后下载安装。条目另须携带 `npmUrl`：从 `npm` 派生的标准包地址（`https://registry.npmjs.org/<编码后包名>`），不含版本与哈希，供引用与展示；下载 normally 由客户端按自身 registry 解析，镜像下载无效时按条目 npmUrl 回落官方地址。条目可另声明**已审版本钉扎**（`reviewedVersion` + `reviewedIntegrity`）：CI 校验该版本仍在 npm 上且完整性哈希一致，内容校验对钉扎版本执行；出现更新的未审版本只警告。
    - **依赖声明**：`services` 列出插件必须注入的 Cordis 服务键（安装前做服务依赖检查，可为 `[]`），`dependencies` 声明对其他插件的依赖（支持 `"<id>@<semver-range>"`），`platforms` 声明适配平台（`desktop`/`mobile`）。
@@ -40,7 +40,7 @@ B_Be_Bee-registry/
 ├── lyric-sources/
 │   └── {username}-{name}.json        # 歌词源元数据指针
 ├── plugins/
-│   ├── <id>.json                     # 插件元数据指针（文件名即 id；schema v2：无 version，有 npm/services/platforms）
+│   ├── <stem>.json                   # 插件元数据指针（文件名即 id 的文件词干；schema v2：无 version，有 npm/services/platforms）
 │   └── index.json                    # 生成的聚合索引 { entries, blocked }（scripts/build-index.mjs，提交到仓库）
 ├── themes/
 │   ├── {author}-{name}/              # 界面主题包（格式 v2）
