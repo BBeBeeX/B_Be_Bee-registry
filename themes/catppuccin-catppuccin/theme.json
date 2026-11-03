@@ -1,7 +1,7 @@
 {
   "id": "catppuccin",
   "name": "Catppuccin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Catppuccin Org",
   "description": "Soothing pastel theme suite: Latte, Frappé, Macchiato and Mocha as variants of one pack.",
   "variants": [
@@ -35,8 +35,6 @@
         "gradient": {
           "brand": "linear-gradient(135deg, #89b4fa 0%, #b4befe 50%, #cba6f7 100%)",
           "progress": "linear-gradient(90deg, #89b4fa 0%, #b4befe 50%, #cba6f7 100%)",
-          "blueViolet": "linear-gradient(135deg, #89b4fa 0%, #cba6f7 100%)",
-          "ice": "linear-gradient(135deg, #cdd6f4 0%, #b4befe 50%, #89b4fa 100%)",
           "spectrum": "linear-gradient(90deg, #f38ba8 0%, #fab387 20%, #f9e2af 40%, #a6e3a1 60%, #89b4fa 80%, #cba6f7 100%)"
         },
         "text": {
@@ -73,12 +71,6 @@
           "sm": "0 0 12px #cba6f733",
           "md": "0 0 24px #cba6f740",
           "lg": "0 0 40px #cba6f74d",
-          "blueXs": "0 0 6px #89b4fa26",
-          "blueSm": "0 0 12px #89b4fa33",
-          "blueMd": "0 0 24px #89b4fa40",
-          "purpleXs": "0 0 6px #cba6f726",
-          "purpleSm": "0 0 12px #cba6f733",
-          "purpleMd": "0 0 24px #cba6f740",
           "brandSm": "0 0 12px #cba6f733",
           "brandMd": "0 0 24px #cba6f740"
         }
@@ -137,8 +129,6 @@
         "gradient": {
           "brand": "linear-gradient(135deg, #8aadf4 0%, #b7bdf8 50%, #c6a0f6 100%)",
           "progress": "linear-gradient(90deg, #8aadf4 0%, #b7bdf8 50%, #c6a0f6 100%)",
-          "blueViolet": "linear-gradient(135deg, #8aadf4 0%, #c6a0f6 100%)",
-          "ice": "linear-gradient(135deg, #cad3f5 0%, #b7bdf8 50%, #8aadf4 100%)",
           "spectrum": "linear-gradient(90deg, #ed8796 0%, #f5a97f 20%, #eed49f 40%, #a6da95 60%, #8aadf4 80%, #c6a0f6 100%)"
         },
         "text": {
@@ -175,12 +165,6 @@
           "sm": "0 0 12px #c6a0f633",
           "md": "0 0 24px #c6a0f640",
           "lg": "0 0 40px #c6a0f64d",
-          "blueXs": "0 0 6px #8aadf426",
-          "blueSm": "0 0 12px #8aadf433",
-          "blueMd": "0 0 24px #8aadf440",
-          "purpleXs": "0 0 6px #c6a0f626",
-          "purpleSm": "0 0 12px #c6a0f633",
-          "purpleMd": "0 0 24px #c6a0f640",
           "brandSm": "0 0 12px #c6a0f633",
           "brandMd": "0 0 24px #c6a0f640"
         }
@@ -239,8 +223,6 @@
         "gradient": {
           "brand": "linear-gradient(135deg, #8caaee 0%, #babbf1 50%, #ca9ee6 100%)",
           "progress": "linear-gradient(90deg, #8caaee 0%, #babbf1 50%, #ca9ee6 100%)",
-          "blueViolet": "linear-gradient(135deg, #8caaee 0%, #ca9ee6 100%)",
-          "ice": "linear-gradient(135deg, #c6d0f5 0%, #babbf1 50%, #8caaee 100%)",
           "spectrum": "linear-gradient(90deg, #e78284 0%, #ef9f76 20%, #e5c890 40%, #a6d189 60%, #8caaee 80%, #ca9ee6 100%)"
         },
         "text": {
@@ -277,12 +259,6 @@
           "sm": "0 0 12px #ca9ee633",
           "md": "0 0 24px #ca9ee640",
           "lg": "0 0 40px #ca9ee64d",
-          "blueXs": "0 0 6px #8caaee26",
-          "blueSm": "0 0 12px #8caaee33",
-          "blueMd": "0 0 24px #8caaee40",
-          "purpleXs": "0 0 6px #ca9ee626",
-          "purpleSm": "0 0 12px #ca9ee633",
-          "purpleMd": "0 0 24px #ca9ee640",
           "brandSm": "0 0 12px #ca9ee633",
           "brandMd": "0 0 24px #ca9ee640"
         }
@@ -341,8 +317,6 @@
         "gradient": {
           "brand": "linear-gradient(135deg, #8839ef 0%, #7287fd 50%, #8839ef 100%)",
           "progress": "linear-gradient(90deg, #8839ef 0%, #7287fd 100%)",
-          "blueViolet": "linear-gradient(135deg, #8839ef 0%, #8839ef 100%)",
-          "ice": "linear-gradient(135deg, #04a5e5 0%, #209fb5 50%, #8839ef 100%)",
           "spectrum": "linear-gradient(90deg, #d20f39 0%, #fe640b 20%, #df8e1d 40%, #40a02b 60%, #1e66f5 80%, #8839ef 100%)"
         },
         "text": {

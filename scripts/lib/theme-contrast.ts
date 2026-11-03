@@ -68,16 +68,20 @@ export const KNOWN_TOKEN_PATHS = new Set<string>([
   'bg.app', 'bg.primary', 'bg.secondary', 'bg.tertiary',
   'surface.s1', 'surface.s2', 'surface.s3', 'surface.hover', 'surface.active', 'surface.selected',
   'brand.primary', 'brand.primaryActive', 'brand.primaryHover', 'brand.accent', 'brand.accentHover',
-  'gradient.brand', 'gradient.progress', 'gradient.blueViolet', 'gradient.ice', 'gradient.spectrum',
+  'gradient.brand', 'gradient.progress', 'gradient.spectrum',
   'text.primary', 'text.secondary', 'text.tertiary', 'text.muted', 'text.disabled', 'text.placeholder',
   'border.subtle', 'border.default', 'border.hover', 'border.active', 'border.focus',
   'semantic.success', 'semantic.warning', 'semantic.error', 'semantic.info',
   'music.playing', 'music.lyrics', 'music.lyricsActive', 'music.lyricsHighlight', 'music.waveform', 'music.waveformActive',
   'glow.xs', 'glow.sm', 'glow.md', 'glow.lg',
-  'glow.blueXs', 'glow.blueSm', 'glow.blueMd',
-  'glow.purpleXs', 'glow.purpleSm', 'glow.purpleMd',
   'glow.brandSm', 'glow.brandMd',
 ])
+// NOTE: the legacy token paths `gradient.blueViolet`, `gradient.ice`,
+// `glow.blueXs/Sm/Md` and `glow.purpleXs/Sm/Md` were removed from this set
+// when BBeBee deprecated them (protocol, Nov 2026): packs must use the
+// canonical `gradient.brand`/`progress` and `glow.brandSm`/`brandMd`
+// (falling back to `glow.xs`/`sm`/`md`). A pack still carrying a legacy
+// path fails here with "unknown token path".
 
 const CHECKED_PAIRS: { pair: string; fg: string; bg: string; large?: boolean }[] = [
   { pair: 'text.primary on bg.app', fg: 'text.primary', bg: 'bg.app' },
@@ -128,6 +132,21 @@ const VARIANT_ALLOWED_FIELDS = [
 
 /** Token groups whose values are not colours (CSS gradients / shadows). */
 const NON_COLOR_GROUPS = new Set(['gradient', 'glow'])
+
+/** Component CSS variable prefixes generated from ColorTokens by the host.
+ * A theme's cssVariables must not re-declare these (see themePackIssues). */
+const MECHANICAL_CSS_PREFIXES = [
+  '--button-primary-',
+  '--player-',
+  '--slider-',
+  '--waveform-',
+  '--lyrics-',
+  '--sidebar-',
+  '--tab-',
+  '--card-',
+  '--settings-card-',
+  '--playing-item-',
+] as const
 
 /** Token paths a runtime variant must carry in full. */
 const REQUIRED_TOKEN_PATHS = [
@@ -258,6 +277,24 @@ export function themePackIssues(theme: Record<string, unknown>): string[] {
         issues.push(`${label}.lightTokens: must be an object (runtime ColorTokens)`)
       } else {
         issues.push(...runtimeTokenIssues(variant.lightTokens as Record<string, unknown>, `${label}.lightTokens`))
+      }
+    }
+    // cssVariables is reserved for theme-unique overrides (e.g. a theme's
+    // own palette variables, radius). Component variables are generated
+    // from ColorTokens by the host (`themeToCssVariables`) and must not
+    // be duplicated here — BBeBee stopped accepting that boilerplate in
+    // theme files when it unified the token architecture (Nov 2026).
+    for (const field of ['cssVariables', 'lightCssVariables'] as const) {
+      const vars = variant[field]
+      if (vars === undefined) continue
+      if (!vars || typeof vars !== 'object' || Array.isArray(vars)) {
+        issues.push(`${label}.${field}: must be an object of CSS variable overrides`)
+        continue
+      }
+      for (const key of Object.keys(vars as Record<string, unknown>)) {
+        if (MECHANICAL_CSS_PREFIXES.some((p) => key.startsWith(p))) {
+          issues.push(`${label}.${field}: "${key}" duplicates a component variable generated from ColorTokens — cssVariables is only for theme-unique overrides`)
+        }
       }
     }
   })

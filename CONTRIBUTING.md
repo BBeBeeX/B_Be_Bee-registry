@@ -218,6 +218,8 @@
 2. 每个变体（含 `lightTokens`，若提供）都必须通过 WCAG AA 对比度门禁（运行时 9 对检查集：正文 4.5:1，大字/主要边界 3:1）——任一变体不过门，整包校验失败，客户端安装时同样整包拒绝；
 3. 提交后运行 `node scripts/build-index.mjs` 重新生成 `themes/index.json` 并一并提交（校验会重算比对，过期即报错）；
 4. **旧式单主题文档仍被接受**：`theme.json` 直接带 `tokens`（内含 `dark` 和/或 `light`，至少一种；`id`/`name`/`version`/`author`/`description` 同上），每个模式同样过 `#hex` 与 AA 门禁。客户端会把旧式文档当作单变体包安装。新提交请优先用包格式。
+5. **令牌集合以 BBeBee protocol `ColorTokens` 的文档为准**：`gradient` 只有 `brand`/`progress`/`spectrum`，`glow` 只有 `xs`/`sm`/`md`/`lg`/`brandSm`/`brandMd`。已废弃的 `gradient.blueViolet`/`ice` 与 `glow.blueXs`/`blueSm`/`blueMd`/`purpleXs`/`purpleSm`/`purpleMd`（BBeBee 2026-11 起废弃，改用 `brand`/`progress` 与 `brandSm`/`brandMd`）校验直接拒绝（unknown token path），包格式与旧式文档皆然；
+6. **`cssVariables`/`lightCssVariables` 仅用于主题独有的覆盖**（如主题自有色板变量、圆角）。由 `ColorTokens` 生成的组件变量（`--button-primary-*`、`--player-*`、`--slider-*`、`--waveform-*`、`--lyrics-*`、`--sidebar-*`、`--tab-*`、`--card-*`、`--settings-card-*`、`--playing-item-*`）不得重复写入，校验拒绝。
 
 ---
 
