@@ -24,8 +24,8 @@
     "visualizer"
   ],
   "repo": "https://github.com/BBeBeeX/BBeBee",
-  "reviewedIntegrity": "sha512-c2PXRgBF0AMR6M0XCRhOza1PH4F0Ube/EYLg1ENKD3JcLyPNfzuvveAvkGE/L9l0mhPAFtCjRXYgMZ0RA+JWfw==",
-  "reviewedVersion": "0.1.1",
+  "reviewedIntegrity": "sha512-7P/iOQPJ1+LhtF7kgH/A5L4DX/mgn3gsp0rSlJUrvIn5HXD3VnvtX1j9JFJGRGgggRnHne8Q17WHPIIzwfrLLA==",
+  "reviewedVersion": "0.1.2",
   "services": [
     "audio",
     "player",
