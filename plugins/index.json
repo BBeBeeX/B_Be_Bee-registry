@@ -7,43 +7,6 @@
         "now-playing.visualizer"
       ],
       "dependencies": [],
-      "description": "Real-time audio spectrum and waveform visualization service with desktop views.",
-      "engines": {
-        "bbebee": "^0.1.0"
-      },
-      "i18n": [
-        "en",
-        "zh"
-      ],
-      "id": "@bbebee/plugin-visualizer",
-      "name": "Audio Visualizer",
-      "npm": "@bbebee/plugin-visualizer",
-      "npmUrl": "https://registry.npmjs.org/%40bbebee%2Fplugin-visualizer",
-      "platforms": [
-        "desktop"
-      ],
-      "provides": [
-        "visualizer"
-      ],
-      "repo": "https://github.com/BBeBeeX/BBeBee",
-      "reviewedIntegrity": "sha512-7P/iOQPJ1+LhtF7kgH/A5L4DX/mgn3gsp0rSlJUrvIn5HXD3VnvtX1j9JFJGRGgggRnHne8Q17WHPIIzwfrLLA==",
-      "reviewedVersion": "0.1.2",
-      "services": [
-        "audio",
-        "player",
-        "settings",
-        "ui"
-      ]
-    },
-    {
-      "author": "BBeBee Team",
-      "category": "ui-enhancement",
-      "compositors": [
-        "now-playing.visualizer"
-      ],
-      "dependencies": [
-        "@bbebee/plugin-visualizer@^0.1.0"
-      ],
       "description": "Example third-party plugin: spectrogram, spectrum and VU meter views powered by the visualizer service.",
       "engines": {
         "bbebee": ">=0.1.0"

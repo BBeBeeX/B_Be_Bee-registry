@@ -1,0 +1,8 @@
+{
+  "id": "bbebeex-bili",
+  "name": "Bilibili",
+  "repo": "https://github.com/BBeBeeX/B_Be_Bee-bili",
+  "author": "BBeBee",
+  "description": "Bilibili video & audio source supporting password, QR code, website, and cookie sign-in.",
+  "version": "1.0.0"
+}

@@ -4,9 +4,7 @@
   "compositors": [
     "now-playing.visualizer"
   ],
-  "dependencies": [
-    "@bbebee/plugin-visualizer@^0.1.0"
-  ],
+  "dependencies": [],
   "description": "Example third-party plugin: spectrogram, spectrum and VU meter views powered by the visualizer service.",
   "engines": {
     "bbebee": ">=0.1.0"

@@ -4,7 +4,7 @@
   "repo": "https://github.com/BBeBeeX/B_Be_Bee-Jellyfin",
   "author": "BBeBee",
   "description": "A Jellyfin media server music source for BBeBee.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "params": [
     "sourceurl",
     "username",
