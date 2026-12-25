@@ -1201,6 +1201,97 @@ export async function runNegativeTests() {
     assertHasError('theme pack unknown field (repo)', issues, ['unknown field "repo"'])
   }
 
+  // 16f. Pack variant escaping pack namespace is rejected
+  {
+    const issues = themeValidationIssues({
+      id: 'tokyo-night',
+      name: 'Tokyo Night',
+      version: '1.0.0',
+      author: 'BBeBeeX',
+      description: 'Test pack',
+      variants: [
+        { id: 'tokyo-night', name: 'Night', isDark: true, tokens: {} },
+        { id: 'tokyo-day', name: 'Day', isDark: false, tokens: {} },
+      ],
+    })
+    assertHasError('theme pack variant escapes namespace', issues, ['escapes theme pack "tokyo-night" namespace'])
+  }
+
+  // 16g. Pack variant with invalid appearance / mismatch is rejected
+  {
+    const issues = themeValidationIssues({
+      id: 'alice-pack',
+      name: 'Alice Pack',
+      version: '1.0.0',
+      author: 'Alice',
+      description: 'Test pack',
+      variants: [
+        { id: 'alice-pack-bad', name: 'Bad', isDark: true, appearance: 'midnight', tokens: {} },
+        { id: 'alice-pack-both', name: 'Both', isDark: true, appearance: 'both', tokens: {} },
+        { id: 'alice-pack-dark', name: 'Dark', isDark: false, appearance: 'dark', tokens: {} },
+      ],
+    })
+    assertHasError('theme pack variant invalid appearance', issues, ['must be "dark", "light", or "both"'])
+    assertHasError('theme pack variant appearance both missing lightTokens', issues, ['"both" requires lightTokens'])
+    assertHasError('theme pack variant appearance dark with isDark false', issues, ['"dark" requires isDark: true'])
+  }
+
+  // 16h. Pack defaultVariants validation (unknown key, unknown ref, mismatched scheme, and valid case)
+  {
+    const goodDarkTokens = {
+      bg: { app: '#0B0B0C', primary: '#121214', secondary: '#0E0E10', tertiary: '#1A1A1D' },
+      surface: { s1: '#17171A', s2: '#1E1E22', s3: '#26262C', hover: '#1E1E22', active: '#26262C', selected: '#26262C' },
+      brand: { primary: '#E4E4E7', primaryActive: '#D4D4D8', primaryHover: '#FAFAFA', accent: '#A1A1AA', accentHover: '#D4D4D8' },
+      gradient: { brand: 'linear-gradient(135deg, #E4E4E7, #A1A1AA)', progress: 'linear-gradient(90deg, #E4E4E7, #A1A1AA)' },
+      text: { primary: '#FAFAFA', secondary: '#D4D4D8', tertiary: '#A1A1AA', muted: '#8B8B93', disabled: '#55555C', placeholder: '#8B8B93' },
+      border: { subtle: '#232329', default: '#2E2E36', hover: '#3A3A44', active: '#E4E4E7', focus: '#E4E4E7' },
+      semantic: { success: '#4ADE80', warning: '#FBBF24', error: '#F87171', info: '#E4E4E7' },
+      music: { playing: '#4ADE80', lyrics: '#D4D4D8', lyricsActive: '#FAFAFA', lyricsHighlight: '#FAFAFA', waveform: '#3F3F46', waveformActive: '#A1A1AA' },
+      glow: { xs: 'none', sm: 'none', md: 'none', lg: 'none' },
+    }
+    const goodLightTokens = {
+      bg: { app: '#F4F4F5', primary: '#FFFFFF', secondary: '#FAFAFA', tertiary: '#ECECEF' },
+      surface: { s1: '#F1F1F3', s2: '#E7E7EA', s3: '#DBDBE0', hover: '#E7E7EA', active: '#DBDBE0', selected: '#E4E4E7' },
+      brand: { primary: '#27272A', primaryActive: '#18181B', primaryHover: '#3F3F46', accent: '#52525B', accentHover: '#3F3F46' },
+      gradient: { brand: 'linear-gradient(135deg, #27272A, #52525B)', progress: 'linear-gradient(90deg, #27272A, #52525B)' },
+      text: { primary: '#18181B', secondary: '#3F3F46', tertiary: '#52525B', muted: '#71717A', disabled: '#A1A1AA', placeholder: '#71717A' },
+      border: { subtle: '#E4E4E7', default: '#C9C9CF', hover: '#A1A1AA', active: '#27272A', focus: '#27272A' },
+      semantic: { success: '#15803D', warning: '#92400E', error: '#B91C1C', info: '#27272A' },
+      music: { playing: '#15803D', lyrics: '#3F3F46', lyricsActive: '#18181B', lyricsHighlight: '#18181B', waveform: '#D4D4D8', waveformActive: '#52525B' },
+      glow: { xs: 'none', sm: 'none', md: 'none', lg: 'none' },
+    }
+    const basePack = {
+      id: 'alice-pack',
+      name: 'Alice Pack',
+      version: '1.0.0',
+      author: 'Alice',
+      description: 'Test pack',
+      variants: [
+        { id: 'alice-pack-dark', name: 'Dark', isDark: true, appearance: 'dark', tokens: goodDarkTokens },
+        { id: 'alice-pack-light', name: 'Light', isDark: false, appearance: 'light', tokens: goodLightTokens },
+      ],
+    }
+    const badIssues = themeValidationIssues({
+      ...basePack,
+      defaultVariants: { system: 'alice-pack-dark', dark: 'alice-pack-light', light: 'alice-pack-missing' },
+    })
+    assertHasError('theme pack defaultVariants unknown key', badIssues, ['unknown key "system"'])
+    assertHasError('theme pack defaultVariants scheme mismatch', badIssues, ['does not support dark mode'])
+    assertHasError('theme pack defaultVariants unknown variant', badIssues, ['unknown variant "alice-pack-missing"'])
+
+    const okIssues = themeValidationIssues({
+      ...basePack,
+      defaultVariants: { dark: 'alice-pack-dark', light: 'alice-pack-light' },
+    })
+    if (okIssues.length === 0) {
+      console.log('  ✓ theme pack valid appearance and defaultVariants')
+      passed++
+    } else {
+      console.error(`  ✗ theme pack valid appearance and defaultVariants FAILED! ${JSON.stringify(okIssues)}`)
+      failed++
+    }
+  }
+
   // 17. Invalid params in music-source (not array of strings)
   {
     const issues = validateSourcePointer(

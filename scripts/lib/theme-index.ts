@@ -12,7 +12,8 @@
  *   {
  *     "entries": [ {
  *       "id", "name", "version", "author", "description", "dir",
- *       "variantCount", "variants": [{ "id", "name", "isDark" }],
+ *       "variantCount", "defaultVariants"?: { "dark"?, "light"? },
+ *       "variants": [{ "id", "name", "isDark", "appearance"? }],
  *       "previewColors": ["#bg", "#surface", "#brand"]
  *     } ]
  *   }
@@ -34,7 +35,8 @@ export interface ThemeIndexEntry {
   description?: string
   dir: string
   variantCount: number
-  variants: { id: string; name: string; isDark: boolean }[]
+  defaultVariants?: { dark?: string; light?: string }
+  variants: { id: string; name: string; isDark: boolean; appearance?: 'dark' | 'light' | 'both' }[]
   previewColors?: [string, string, string]
 }
 
@@ -68,12 +70,32 @@ function summarize(dir: string, doc: Doc): ThemeIndexEntry {
   if (Array.isArray(doc.variants)) {
     base.variants = doc.variants.map((raw) => {
       const v = (raw ?? {}) as Doc
+      const appearance: 'dark' | 'light' | 'both' =
+        v.appearance === 'dark' || v.appearance === 'light' || v.appearance === 'both'
+          ? v.appearance
+          : v.lightTokens !== undefined
+            ? 'both'
+            : v.isDark === false
+              ? 'light'
+              : 'dark'
       return {
         id: String(v.id ?? ''),
         name: String(v.name ?? v.id ?? ''),
-        isDark: v.isDark !== false,
+        isDark: appearance !== 'light',
+        appearance,
       }
     })
+    if (doc.defaultVariants && typeof doc.defaultVariants === 'object' && !Array.isArray(doc.defaultVariants)) {
+      const dv = doc.defaultVariants as Doc
+      const dark = typeof dv.dark === 'string' && dv.dark.trim() ? dv.dark : undefined
+      const light = typeof dv.light === 'string' && dv.light.trim() ? dv.light : undefined
+      if (dark || light) {
+        base.defaultVariants = {
+          ...(dark ? { dark } : {}),
+          ...(light ? { light } : {}),
+        }
+      }
+    }
     const first = (doc.variants[0] ?? {}) as Doc
     const bg = tokenPath(first.tokens, 'bg', 'primary')
     const surface = tokenPath(first.tokens, 'surface', 's1')

@@ -1,14 +1,19 @@
 {
   "id": "deepmono",
   "name": "Deep Mono",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "BBeBeeX",
   "description": "A monochrome theme pack: graphite dark and paper light variants in one pack.",
+  "defaultVariants": {
+    "dark": "deepmono-graphite",
+    "light": "deepmono-paper"
+  },
   "variants": [
     {
       "id": "deepmono-graphite",
       "name": "Deep Mono · Graphite",
       "isDark": true,
+      "appearance": "dark",
       "tokens": {
         "bg": {
           "app": "#0B0B0C",
@@ -76,6 +81,7 @@
       "id": "deepmono-paper",
       "name": "Deep Mono · Paper",
       "isDark": false,
+      "appearance": "light",
       "tokens": {
         "bg": {
           "app": "#F4F4F5",

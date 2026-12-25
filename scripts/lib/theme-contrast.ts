@@ -122,13 +122,45 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
  */
 
 export const THEME_PACK_ALLOWED_FIELDS = [
-  'id', 'name', 'version', 'author', 'description', 'variants',
+  'id', 'name', 'version', 'author', 'description', 'defaultVariants', 'variants',
 ] as const
 
 const VARIANT_ALLOWED_FIELDS = [
-  'id', 'name', 'description', 'version', 'author', 'isDark',
+  'id', 'name', 'description', 'version', 'author', 'isDark', 'appearance',
   'tokens', 'lightTokens', 'cssVariables', 'lightCssVariables', 'effects',
 ] as const
+
+const VALID_APPEARANCES = new Set<string>(['dark', 'light', 'both'])
+const SAFE_VARIANT_SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/
+const PACK_SUFFIX_RE = /(?:[-_](?:pack|theme|themes|suite))$/
+
+export function isAllowedPackVariantId(packId: string, variantId: string): boolean {
+  if (!SAFE_VARIANT_SLUG_RE.test(variantId) || variantId.includes('..')) return false
+  if (
+    variantId === packId ||
+    variantId.startsWith(`${packId}-`) ||
+    variantId.startsWith(`${packId}_`) ||
+    variantId.startsWith(`${packId}:`) ||
+    variantId.startsWith(`${packId}.`)
+  ) {
+    return true
+  }
+  const foldedPack = packId.replace(/[-_]+/g, '-')
+  const foldedVariant = variantId.replace(/[-_]+/g, '-')
+  if (foldedVariant.startsWith(`${foldedPack}-`)) return true
+  const trimmedPack = packId.replace(PACK_SUFFIX_RE, '')
+  if (
+    trimmedPack &&
+    trimmedPack !== packId &&
+    (variantId === trimmedPack ||
+      variantId.startsWith(`${trimmedPack}-`) ||
+      variantId.startsWith(`${trimmedPack}_`) ||
+      variantId.startsWith(`${trimmedPack}:`))
+  ) {
+    return true
+  }
+  return false
+}
 
 /** Token groups whose values are not colours (CSS gradients / shadows). */
 const NON_COLOR_GROUPS = new Set(['gradient', 'glow'])
@@ -241,7 +273,9 @@ export function themePackIssues(theme: Record<string, unknown>): string[] {
     return issues
   }
 
+  const packId = typeof theme.id === 'string' && SLUG.test(theme.id) ? theme.id : undefined
   const seenVariantIds = new Set<string>()
+  const variantAppearances = new Map<string, 'dark' | 'light' | 'both'>()
   theme.variants.forEach((rawVariant, index) => {
     const label = `variants[${index}]`
     if (!rawVariant || typeof rawVariant !== 'object' || Array.isArray(rawVariant)) {
@@ -259,6 +293,8 @@ export function themePackIssues(theme: Record<string, unknown>): string[] {
     } else {
       if (!SLUG.test(variant.id)) {
         issues.push(`${label}.id: must be lowercase letters/digits separated by single hyphens`)
+      } else if (packId && !isAllowedPackVariantId(packId, variant.id)) {
+        issues.push(`${label}.id: variant "${variant.id}" escapes theme pack "${packId}" namespace`)
       }
       if (seenVariantIds.has(variant.id)) {
         issues.push(`${label}.id: duplicate variant id "${variant.id}" in pack`)
@@ -267,6 +303,39 @@ export function themePackIssues(theme: Record<string, unknown>): string[] {
     }
     if (typeof variant.name !== 'string' || !variant.name.trim()) issues.push(`${label}.name: required`)
     if (typeof variant.isDark !== 'boolean') issues.push(`${label}.isDark: required boolean`)
+    const hasLightTokens = variant.lightTokens !== undefined
+    let resolvedAppearance: 'dark' | 'light' | 'both' = hasLightTokens
+      ? 'both'
+      : variant.isDark === false
+        ? 'light'
+        : 'dark'
+    if (variant.appearance !== undefined) {
+      if (typeof variant.appearance !== 'string' || !VALID_APPEARANCES.has(variant.appearance)) {
+        issues.push(`${label}.appearance: must be "dark", "light", or "both"`)
+      } else {
+        resolvedAppearance = variant.appearance as 'dark' | 'light' | 'both'
+        if (resolvedAppearance === 'dark') {
+          if (variant.isDark === false) {
+            issues.push(`${label}.appearance: "dark" requires isDark: true`)
+          }
+          if (hasLightTokens) {
+            issues.push(`${label}.appearance: "dark" must not declare lightTokens`)
+          }
+        } else if (resolvedAppearance === 'light') {
+          if (variant.isDark === true) {
+            issues.push(`${label}.appearance: "light" requires isDark: false`)
+          }
+          if (hasLightTokens) {
+            issues.push(`${label}.appearance: "light" must not declare lightTokens`)
+          }
+        } else if (resolvedAppearance === 'both' && !hasLightTokens) {
+          issues.push(`${label}.appearance: "both" requires lightTokens`)
+        }
+      }
+    }
+    if (typeof variant.id === 'string' && variant.id.trim()) {
+      variantAppearances.set(variant.id, resolvedAppearance)
+    }
     if (!variant.tokens || typeof variant.tokens !== 'object' || Array.isArray(variant.tokens)) {
       issues.push(`${label}.tokens: required object (runtime ColorTokens)`)
     } else {
@@ -298,6 +367,37 @@ export function themePackIssues(theme: Record<string, unknown>): string[] {
       }
     }
   })
+
+  if (theme.defaultVariants !== undefined) {
+    if (
+      !theme.defaultVariants ||
+      typeof theme.defaultVariants !== 'object' ||
+      Array.isArray(theme.defaultVariants)
+    ) {
+      issues.push('defaultVariants: must be an object with optional "dark" and/or "light" variant ids')
+    } else {
+      const defaults = theme.defaultVariants as Record<string, unknown>
+      for (const key of Object.keys(defaults)) {
+        if (key !== 'dark' && key !== 'light') {
+          issues.push(`defaultVariants: unknown key "${key}" (only "dark" and "light" allowed)`)
+        }
+      }
+      for (const scheme of ['dark', 'light'] as const) {
+        const val = defaults[scheme]
+        if (val === undefined) continue
+        if (typeof val !== 'string' || !val.trim()) {
+          issues.push(`defaultVariants.${scheme}: must be a non-empty variant id`)
+          continue
+        }
+        const appearance = variantAppearances.get(val)
+        if (!appearance) {
+          issues.push(`defaultVariants.${scheme}: references unknown variant "${val}"`)
+        } else if (appearance !== 'both' && appearance !== scheme) {
+          issues.push(`defaultVariants.${scheme}: variant "${val}" does not support ${scheme} mode`)
+        }
+      }
+    }
+  }
 
   return issues
 }

@@ -198,15 +198,17 @@
 | `version` | ✅ | `string` | semver 版本号（如 `1.0.0`） |
 | `author` | ✅ | `string` | 设计师/作者署名 |
 | `description` | ✅ | `string` | 主题包描述 |
+| `defaultVariants` |  | `object` | 可选的默认变体映射 `{ "dark"?: "<variant-id>", "light"?: "<variant-id>" }`；当包内变体仅支持单一模式时，客户端在切换深色/浅色或跟随系统时切换到对应默认变体 |
 | `variants` | ✅ | `object[]` | 变体数组，至少一个 |
 
 变体字段（每个变体是一套完整的运行时主题）：
 
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
-| `id` | ✅ | `string` | 变体标识符；包内唯一且**全仓唯一**（客户端变体注册表是全局的） |
+| `id` | ✅ | `string` | 变体标识符；包内唯一且**全仓唯一**（客户端变体注册表是全局的），且必须位于包 id 命名空间下（与包 `id` 相同，或以 `<packId>-` / `<packId>_` / `<packId>:` / `<packId>.` 开头） |
 | `name` | ✅ | `string` | 变体名称 |
 | `isDark` | ✅ | `boolean` | 是否深色变体 |
+| `appearance` |  | `string` | 可选的支持模式：`"dark"`、`"light"` 或 `"both"`（`"dark"` 须 `isDark: true` 且无 `lightTokens`；`"light"` 须 `isDark: false` 且无 `lightTokens`；`"both"` 须提供 `lightTokens`） |
 | `tokens` | ✅ | `object` | 完整的分组运行时 `ColorTokens`（`bg`/`surface`/`brand`/`gradient`/`text`/`border`/`semantic`/`music`/`glow`） |
 | `lightTokens` |  | `object` | 可选的浅色配色令牌（结构同 `tokens`） |
 | `cssVariables` / `lightCssVariables` |  | `object` | 可选的额外 CSS 变量覆盖 |

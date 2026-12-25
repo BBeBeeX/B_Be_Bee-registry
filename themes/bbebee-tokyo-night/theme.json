@@ -1,14 +1,19 @@
 {
   "id": "tokyo-night",
   "name": "Tokyo Night",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "BBeBeeX",
   "description": "Tokyo Night inspired pack with a dark Night variant and a light Day variant.",
+  "defaultVariants": {
+    "dark": "tokyo-night",
+    "light": "tokyo-night-day"
+  },
   "variants": [
     {
       "id": "tokyo-night",
       "name": "Tokyo · Night",
       "isDark": true,
+      "appearance": "dark",
       "tokens": {
         "bg": {
           "app": "#1A1B26",
@@ -73,9 +78,10 @@
       }
     },
     {
-      "id": "tokyo-day",
+      "id": "tokyo-night-day",
       "name": "Tokyo · Day",
       "isDark": false,
+      "appearance": "light",
       "tokens": {
         "bg": {
           "app": "#E6E7ED",

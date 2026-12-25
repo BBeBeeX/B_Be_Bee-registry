@@ -1,15 +1,20 @@
 {
   "id": "catppuccin",
   "name": "Catppuccin",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Catppuccin Org",
   "description": "Soothing pastel theme suite: Latte, Frappé, Macchiato and Mocha as variants of one pack.",
+  "defaultVariants": {
+    "dark": "catppuccin-mocha",
+    "light": "catppuccin-latte"
+  },
   "variants": [
     {
       "id": "catppuccin-mocha",
       "name": "Catppuccin Mocha",
       "description": "Official Catppuccin Mocha theme from the Catppuccin palette collection.",
       "isDark": true,
+      "appearance": "dark",
       "tokens": {
         "bg": {
           "app": "#11111b",
@@ -104,6 +109,7 @@
       "name": "Catppuccin Macchiato",
       "description": "Official Catppuccin Macchiato theme from the Catppuccin palette collection.",
       "isDark": true,
+      "appearance": "dark",
       "tokens": {
         "bg": {
           "app": "#181926",
@@ -198,6 +204,7 @@
       "name": "Catppuccin Frappé",
       "description": "Official Catppuccin Frappé theme from the Catppuccin palette collection.",
       "isDark": true,
+      "appearance": "dark",
       "tokens": {
         "bg": {
           "app": "#232634",
@@ -292,6 +299,7 @@
       "name": "Catppuccin Latte",
       "description": "Official Catppuccin Latte theme from the Catppuccin palette collection.",
       "isDark": false,
+      "appearance": "light",
       "tokens": {
         "bg": {
           "app": "#dce0e8",
